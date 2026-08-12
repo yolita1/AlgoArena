@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+*.log
+services/api/data/db.json
+.DS_Store
+.runner-work/

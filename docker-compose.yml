@@ -1,0 +1,72 @@
+services:
+  runner:
+    build:
+      context: ./services/runner
+    container_name: algoarena_runner
+    environment:
+      PORT: 4000
+      HOST: 0.0.0.0
+      HOME: /tmp
+      RUNNER_WORK_ROOT: /runner-work
+      RUNNER_HOST_WORK_ROOT: ${PWD}/.runner-work
+      RUNNER_SHARED_SECRET: ${RUNNER_SHARED_SECRET:?RUNNER_SHARED_SECRET doit être défini dans .env}
+      RUNNER_MAX_CONCURRENT: ${RUNNER_MAX_CONCURRENT:-4}
+      NODE_ENV: production
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./sandboxes:/sandboxes:ro
+      - ./.runner-work:/runner-work
+    expose:
+      - "4000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    networks:
+      - runner_net
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: algoarena_app
+    environment:
+      PORT: 3000
+      RUNNER_URL: http://runner:4000
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET doit être défini dans .env}
+      ADMIN_SECRET: ${ADMIN_SECRET:?ADMIN_SECRET doit être défini dans .env}
+      RUNNER_SHARED_SECRET: ${RUNNER_SHARED_SECRET:?RUNNER_SHARED_SECRET doit être défini dans .env}
+      NODE_ENV: production
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    volumes:
+      - api_data:/app/services/api/data
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - runner
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    networks:
+      - public_net
+      - runner_net
+    restart: unless-stopped
+
+volumes:
+  api_data:
+
+networks:
+  public_net:
+  runner_net:
+    internal: true

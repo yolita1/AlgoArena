@@ -1,0 +1,13 @@
+{
+  "name": "Algo Arena",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-20-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [5173, 3000],
+  "portsAttributes": {
+    "5173": { "label": "Algo Arena", "onAutoForward": "openPreview" },
+    "3000": { "label": "API" }
+  },
+  "postCreateCommand": "npm install --no-audit --no-fund"
+}
