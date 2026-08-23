@@ -45,7 +45,7 @@ npm run verify
 npm run dev
 ```
 
-Ouvre ensuite :
+puis ouvre
 
 ```text
 http://localhost:5173
